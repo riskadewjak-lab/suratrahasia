@@ -1,0 +1,47 @@
+Buatkan website "Surat Rahasia": tempat orang menyatakan perasaan secara anonim lewat surat digital yang cantik, lengkap dengan lagu.
+
+## Login pengirim (halaman utama)
+- Halaman utama menampilkan landing singkat yang romantis, lalu pengirim WAJIB login dengan email sebelum bisa menulis surat.
+- Metode login: kode OTP 6 digit yang dikirim ke email (berlaku 10 menit, maks 5 percobaan), tanpa password. Tambahkan juga "Masuk dengan Google" sebagai opsi.
+- Gunakan Auth.js (NextAuth) atau Supabase Auth.
+- Email pengirim HANYA dipakai untuk akun, rate limit, dan moderasi. Email pengirim TIDAK PERNAH ditampilkan ke penerima, tidak ada di link, isi pesan, atau metadata mana pun.
+- Setelah login, pengirim masuk ke halaman "Tulis Surat". Tambahkan halaman "Surat Terkirim" berisi daftar surat miliknya (status: terkirim/dibuka/kedaluwarsa, tanpa menampilkan data pribadi penerima selain 4 karakter terakhir nomor/email yang disamarkan).
+
+## Form tulis surat (setelah login)
+Mobile-first, tampilan romantis dan hangat:
+1. TO: penerima bisa diisi nomor HP (WhatsApp) ATAU email. Deteksi otomatis dari format. Nomor Indonesia (08xx/+62) dinormalisasi ke format internasional.
+2. PESAN: textarea, maksimal 1000 karakter, ada penghitung karakter.
+3. MUSIK: tempel link YouTube atau Spotify, atau pilih dari 8-10 lagu romantis bawaan. Validasi link dan ambil judul lagu.
+Opsional: nama panggilan penerima ("Untuk ...") dan 3 tema surat (pink klasik, kertas vintage, malam berbintang).
+Tombol "Pratinjau Surat" sebelum "Kirim". Setelah terkirim, tampilkan layar sukses.
+
+## Alur penerima
+Penerima menerima pesan berisi link unik (contoh: /s/abc123, ID acak tak bisa ditebak) lewat WhatsApp atau email: "Seseorang mengirimkan surat untukmu 💌" tanpa info pengirim. Penerima TIDAK perlu login.
+Halaman surat:
+- Awalnya amplop tertutup dengan tombol "Buka surat". Ketukan ini sekaligus memulai musik (lolos aturan autoplay).
+- Animasi amplop terbuka, kertas muncul, teks tampil dengan efek mengetik pelan.
+- Pemutar musik mini (play/pause) tetap terlihat, lewat embed YouTube/Spotify.
+- Efek halus: kelopak bunga/hati melayang. Font tulisan tangan (Caveat atau Dancing Script) untuk isi surat.
+- Di bawah surat: tombol "Balas anonim" (mengarah ke login/form baru) dan "Laporkan surat ini".
+- Surat kedaluwarsa otomatis setelah 30 hari.
+
+## Anonimitas dan keamanan
+- Pisahkan tabel akun pengirim dari tabel surat. Surat hanya menyimpan senderId internal yang tidak pernah dikirim ke frontend halaman penerima.
+- Nomor/email penerima disimpan hanya sebagai hash setelah pengiriman.
+- Rate limit per akun (maks 3 surat/hari) dan captcha Cloudflare Turnstile saat kirim.
+- Filter kata kasar/ancaman dasar. Tombol laporkan menyembunyikan surat dan memblokir penerima dari kiriman lanjutan jika diminta. Pengirim yang dilaporkan berulang otomatis disuspend.
+- Sanitasi semua input (cegah XSS), proteksi CSRF.
+- Halaman "Aturan & Privasi": jelaskan jujur bahwa pengirim anonim bagi penerima, tapi akun disimpan untuk mencegah penyalahgunaan; dilarang pelecehan, ancaman, penipuan.
+
+## Pengiriman
+- Email (OTP login dan surat): Resend atau Nodemailer + SMTP, dengan template cantik.
+- WhatsApp: abstraksikan lewat satu fungsi sendWhatsApp(), implementasi Fonnte via API key di .env, beri komentar cara ganti ke Twilio.
+- Semua API key di .env, sertakan .env.example.
+
+## Teknis
+- Next.js + Tailwind CSS, database SQLite (Prisma) atau Supabase.
+- Responsif sempurna di HP.
+- Open Graph meta generik untuk link surat ("Kamu dapat surat 💌"), tanpa bocorin isi.
+- README: cara jalan lokal, set env, deploy ke Vercel.
+
+Mulai dengan struktur proyek dan sistem login, lalu form tulis surat, lalu halaman surat penerima, lalu integrasi pengiriman. Jelaskan tiap langkah singkat.
